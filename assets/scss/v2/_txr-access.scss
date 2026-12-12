@@ -1,0 +1,1174 @@
+// ==========================================================
+//  themeXriver v2 — All Access page
+// ==========================================================
+
+@use '../abstracts/variables' as *;
+
+// ---------- hero ----------
+// dark split hero (text left, visual right) with the home hero's ripple curves instead of the grid.
+// Used by the All Access and Services heroes.
+.txr-phero--ripple {
+    &::after {
+        display: none;
+    }
+    .txr-hero__ripples {
+        height: 100%;
+        // soft hole over the text column (left) + fade toward the bottom, so no line runs through the copy
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+        -webkit-mask-image:
+            radial-gradient(ellipse 30% 52% at 33% 55%, transparent 62%, #000 100%),
+            linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, .4) 70%, transparent 100%);
+        mask-image:
+            radial-gradient(ellipse 30% 52% at 33% 55%, transparent 62%, #000 100%),
+            linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, .4) 70%, transparent 100%);
+        @media #{$lg} {
+            -webkit-mask-image:
+                radial-gradient(ellipse 36% 52% at 30% 55%, transparent 62%, #000 100%),
+                linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, .4) 70%, transparent 100%);
+            mask-image:
+                radial-gradient(ellipse 36% 52% at 30% 55%, transparent 62%, #000 100%),
+                linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, .4) 70%, transparent 100%);
+        }
+        // stacked layout: text fills the top half full-width, so hide the lines there
+        @media #{$md, $xs} {
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 52%, #000 70%, rgba(0, 0, 0, .4) 88%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, transparent 52%, #000 70%, rgba(0, 0, 0, .4) 88%, transparent 100%);
+        }
+    }
+    // pulse tuned for the dark background
+    .txr-hero__ripple {
+        animation-name: txr-ax-ripple;
+    }
+}
+
+.txr-axhero {
+    overflow: hidden;
+}
+
+@keyframes txr-ax-ripple {
+    0%, 100% { opacity: .12; transform: scale(1, 1); }
+    50% { opacity: .3; transform: scale(1.012, 1.025); }
+}
+
+// two columns of theme previews scrolling in opposite directions, slightly tilted
+.txr-axwall {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    height: 540px;
+    transform: rotate(-6deg);
+    @media #{$lg} {
+        height: 480px;
+        gap: 14px;
+    }
+    @media #{$md, $xs} {
+        height: 420px;
+        transform: rotate(-4deg);
+    }
+    @media #{$xs} {
+        height: 340px;
+        gap: 10px;
+    }
+    // the top/bottom fade lives on the columns, so the floating badges are never clipped by it
+    &__col {
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+        mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+    }
+    &__track {
+        display: grid;
+        gap: 18px;
+        animation: txr-axwall-up 34s linear infinite;
+        @media #{$xs} {
+            gap: 10px;
+        }
+    }
+    &__col:nth-child(2) &__track {
+        animation-direction: reverse;
+        animation-duration: 40s;
+    }
+    &:hover &__track {
+        animation-play-state: paused;
+    }
+    &__item {
+        aspect-ratio: 590 / 300;
+        border-radius: 14px;
+        background: var(--txr-ink-2);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 24px 40px -20px rgba(0, 0, 0, .8);
+    }
+    &__badge {
+        position: absolute;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px 12px 12px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, .92);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .6);
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--txr-text);
+        transform: rotate(6deg);
+        animation: txr-float 6s ease-in-out infinite;
+        strong {
+            display: block;
+            font-size: 15px;
+            color: var(--txr-ink);
+        }
+        &--1 {
+            left: -14px;
+            top: 18%;
+        }
+        &--2 {
+            right: -10px;
+            bottom: 16%;
+            animation-delay: -3s;
+        }
+        @media #{$xs} {
+            padding: 9px 12px 9px 9px;
+            strong {
+                font-size: 13px;
+            }
+            &--1 {
+                left: 4px;
+            }
+            &--2 {
+                right: 4px;
+            }
+        }
+    }
+    &__ico {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: var(--txr-gd);
+        color: #fff;
+        font-size: 18px;
+        &--green {
+            background: var(--txr-green);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        &__track,
+        &__badge {
+            animation: none;
+        }
+    }
+}
+@keyframes txr-axwall-up {
+    to { transform: translateY(calc(-50% - 9px)); }
+}
+
+// all access hero: the services hero's glass window, kept flat, showing the theme library
+.txr-smock--lib {
+    // window top (30px) + bar (42px) + library + bottom padding (8px)
+    height: 520px;
+    @media #{$xl} {
+        height: 480px;
+    }
+    @media #{$lg} {
+        height: 430px;
+    }
+    // stacked under the copy: centered, capped at 600px. Explicit width, because the auto margins
+    // would otherwise shrink the grid item to its (all absolute) content: zero
+    @media #{$md} {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    @media #{$xs} {
+        height: 360px;
+    }
+    // beside the copy the window sits flush with the container's right edge; centered once stacked
+    .txr-smock__main {
+        left: 4%;
+        right: 0;
+        transform: none;
+        @media #{$md, $xs} {
+            left: 3%;
+            right: 3%;
+        }
+    }
+}
+
+// library window content
+.txr-axlib {
+    position: relative;
+    height: 440px;
+    padding: 12px 10px 0;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .03);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+    overflow: hidden;
+    @media #{$xl} {
+        height: 400px;
+    }
+    @media #{$lg} {
+        height: 340px;
+    }
+    @media #{$xs} {
+        height: 270px;
+        padding: 10px 8px 0;
+    }
+    // "All Access" pill in the address bar
+    &__pass {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 99px;
+        background: rgba(168, 85, 247, .18);
+        font-size: 11px;
+        font-weight: 600;
+        color: #d8b4fe;
+        @media #{$xs} {
+            display: none;
+        }
+    }
+    &__tools {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        @media #{$xs} {
+            margin-bottom: 10px;
+        }
+    }
+    &__search {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, .06);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        color: rgba(255, 255, 255, .45);
+        @media #{$xs} {
+            height: 28px;
+            font-size: 11px;
+        }
+    }
+    &__tag {
+        display: inline-flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, .06);
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, .7);
+        &.is-active {
+            background: var(--txr-gd);
+            color: #fff;
+        }
+        @media #{$xs} {
+            height: 28px;
+            padding: 0 10px;
+            font-size: 11px;
+            // phones: search + "All" only
+            &:nth-child(n+3) {
+                display: none;
+            }
+        }
+    }
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
+        @media #{$xs} {
+            gap: 10px 8px;
+        }
+    }
+    // tiles swap one at a time (txr-v2.js): the new tile crossfades in over the old one in the same cell
+    &__item {
+        transition: opacity 1.1s ease, transform 1.3s var(--txr-ease);
+        &.is-in {
+            opacity: 0;
+            transform: scale(1.03);
+        }
+        // the old tile stays under the new one; only its name fades, so the labels never overlap
+        &.is-out .txr-axlib__name {
+            opacity: 0;
+        }
+    }
+    &__thumb {
+        aspect-ratio: 590 / 300;
+        border-radius: 10px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, .1);
+        @media #{$xs} {
+            border-radius: 8px;
+        }
+    }
+    &__name {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+        transition: opacity .5s ease;
+        @media #{$xs} {
+            margin-top: 6px;
+            font-size: 11px;
+        }
+        // unlocked tick
+        i {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, .18);
+            font-size: 10px;
+            color: #34d399;
+        }
+    }
+    // the grid runs on under a fade: there is more than fits
+    &__more {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        height: 90px;
+        padding-bottom: 16px;
+        background: linear-gradient(to bottom, rgba(22, 15, 42, 0), rgb(22, 15, 42) 70%);
+        @media #{$xs} {
+            height: 70px;
+            padding-bottom: 12px;
+        }
+        span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 32px;
+            padding: 0 14px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, .1);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15);
+            backdrop-filter: blur(8px);
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            @media #{$xs} {
+                height: 28px;
+                font-size: 11px;
+            }
+        }
+    }
+}
+
+// ---------- what's included (bento) ----------
+.txr-axinc {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    @media #{$md} {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    @media #{$xs} {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    &__tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 28px;
+        border-radius: 26px;
+        background: var(--txr-soft);
+        overflow: hidden;
+        transition: transform .5s var(--txr-ease), box-shadow .5s;
+        &:hover {
+            transform: translateY(-5px);
+            box-shadow: inset 0 0 0 1px rgba(100, 0, 237, .18), var(--txr-shadow);
+        }
+        @media #{$xs} {
+            padding: 22px;
+        }
+        h3 {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+        p {
+            margin-top: 8px;
+            font-size: 16px;
+            line-height: 1.6;
+            @media #{$xs} {
+                font-size: 15px;
+            }
+        }
+        // small tiles: whatever height the big tile adds is split evenly above and below the content
+        &:not(.txr-axinc__tile--big) {
+            justify-content: center;
+        }
+        &--big {
+            grid-column: span 2;
+            grid-row: span 2;
+            background:
+                radial-gradient(360px 260px at 100% 100%, rgba(240, 0, 255, .45), transparent 70%),
+                radial-gradient(300px 240px at 0% 0%, rgba(100, 0, 237, .45), transparent 70%),
+                var(--txr-ink);
+            color: rgba(255, 255, 255, .7);
+            @media #{$md, $xs} {
+                grid-column: 1 / -1;
+                grid-row: auto;
+            }
+            h3 {
+                font-size: 32px;
+                color: #fff;
+                @media #{$xs} {
+                    font-size: 22px;
+                }
+            }
+            p {
+                max-width: 470px;
+                font-size: 18px;
+            }
+        }
+    }
+    &__ico {
+        display: grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
+        background: #fff;
+        color: var(--txr-pr);
+        font-size: 22px;
+        box-shadow: var(--txr-shadow-sm);
+        transition: background .4s, color .4s, transform .6s var(--txr-ease);
+    }
+    &__tile:hover &__ico {
+        background: var(--txr-gd);
+        color: #fff;
+        transform: rotate(-8deg);
+    }
+    &__tile--big &__ico {
+        background: var(--txr-gd);
+        color: #fff;
+        box-shadow: var(--txr-shadow-pr);
+    }
+    &__count {
+        display: flex;
+        align-items: baseline;
+        gap: 0;
+        margin-top: 20px;
+        font-size: 16px;
+        flex-direction: column;
+        text-transform: capitalize;
+
+        strong {
+            font-family: var(--txr-ff-head);
+            font-size: 64px;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -.04em;
+            @media #{$xs} {
+                font-size: 48px;
+            }
+        }
+    }
+    // three previews fanned at the bottom of the big tile
+    &__stack {
+        position: relative;
+        height: 160px;
+        margin-top: auto;
+        padding-top: 30px;
+        @media #{$xs} {
+            height: 130px;
+        }
+    }
+    &__shot {
+        position: absolute;
+        bottom: -40px;
+        width: 46%;
+        aspect-ratio: 590 / 300;
+        border-radius: 12px;
+        background: var(--txr-ink-2);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, .1), 0 24px 40px -16px rgba(0, 0, 0, .7);
+        transition: transform .8s var(--txr-ease);
+        &:nth-child(1) {
+            left: 0;
+            transform: rotate(-8deg);
+        }
+        &:nth-child(2) {
+            left: 27%;
+            z-index: 2;
+            bottom: -20px;
+        }
+        &:nth-child(3) {
+            right: 0;
+            transform: rotate(8deg);
+        }
+    }
+    &__tile--big:hover &__shot {
+        &:nth-child(1) {
+            transform: rotate(-12deg) translate(-10px, -10px);
+        }
+        &:nth-child(2) {
+            transform: translateY(-14px);
+        }
+        &:nth-child(3) {
+            transform: rotate(12deg) translate(10px, -10px);
+        }
+    }
+}
+
+// ---------- yearly / lifetime toggle ----------
+.txr-axbill {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 28px;
+    padding: 5px;
+    border-radius: 100px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--txr-line);
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 100px;
+        background: none;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--txr-ink);
+        transition: background .3s, color .3s;
+        em {
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: rgba(18, 183, 106, .12);
+            font-size: 11px;
+            font-style: normal;
+            color: #0a8a4e;
+        }
+        &.is-active {
+            background: var(--txr-ink);
+            color: #fff;
+            em {
+                background: var(--txr-green);
+                color: #fff;
+            }
+        }
+    }
+}
+// price swap animation
+[data-txr-bill-target] .txr-pkg__price {
+    strong,
+    span {
+        transition: opacity .25s, transform .35s var(--txr-ease);
+    }
+    &.is-swapping {
+        strong,
+        span {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    }
+}
+
+// ---------- value comparison ----------
+.txr-axvs {
+    display: grid;
+    grid-template-columns: .85fr 1.15fr;
+    align-items: center;
+    gap: 60px;
+    @media #{$lg} {
+        gap: 40px;
+    }
+    @media #{$md, $xs} {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+    &__save {
+        display: inline-flex;
+        flex-direction: column;
+        margin-top: 30px;
+        padding: 20px 26px;
+        border-radius: 20px;
+        background: var(--txr-soft);
+        box-shadow: inset 0 0 0 1px var(--txr-line);
+        font-size: 14px;
+        strong {
+            font-family: var(--txr-ff-head);
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -.03em;
+        }
+    }
+    &__table {
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 0 0 1px var(--txr-line), var(--txr-shadow);
+        overflow-x: auto;
+        table {
+            width: 100%;
+            min-width: 480px;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 15px;
+        }
+        th,
+        td {
+            padding: 18px 22px;
+            text-align: left;
+            border-bottom: 1px solid var(--txr-line);
+            @media #{$xs} {
+                padding: 14px 14px;
+                font-size: 14px;
+            }
+        }
+        thead th {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--txr-muted);
+        }
+        tbody th,
+        tfoot th {
+            font-weight: 600;
+            color: var(--txr-ink);
+        }
+        td {
+            color: var(--txr-text);
+        }
+        .is-hl {
+            background: rgba(100, 0, 237, .04);
+            font-weight: 600;
+            color: var(--txr-ink);
+            .txr-i {
+                margin-right: 6px;
+                padding: 3px;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: var(--txr-gd);
+                color: #fff;
+                stroke-width: 3;
+                vertical-align: -5px;
+            }
+        }
+        thead .is-hl {
+            background: var(--txr-gd);
+            color: #fff;
+        }
+        tfoot th,
+        tfoot td {
+            border-bottom: 0;
+            font-size: 16px;
+        }
+        tfoot del {
+            color: var(--txr-muted);
+        }
+        tfoot .is-hl strong {
+            font-family: var(--txr-ff-head);
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--txr-pr);
+        }
+    }
+}
+
+// ---------- how it works ----------
+.txr-axsteps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    counter-reset: step;
+    @media #{$md, $xs} {
+        grid-template-columns: 1fr;
+        max-width: 560px;
+        margin: 0 auto;
+        gap: 16px;
+    }
+    &__item {
+        position: relative;
+        padding: 32px;
+        border-radius: 26px;
+        background: #fff;
+        box-shadow: inset 0 0 0 1px var(--txr-line);
+        overflow: hidden;
+        transition: transform .5s var(--txr-ease), box-shadow .5s;
+        &:hover {
+            transform: translateY(-5px);
+            box-shadow: inset 0 0 0 1px rgba(100, 0, 237, .2), var(--txr-shadow);
+        }
+        @media #{$xs} {
+            padding: 24px;
+        }
+        h3 {
+            margin-top: 22px;
+            font-size: 20px;
+        }
+        p {
+            margin-top: 8px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+    }
+    &__num {
+        position: absolute;
+        right: 26px;
+        // sits beside the icon row, under the animated stage
+        top: calc(var(--stage-h) + 54px);
+        font-family: var(--txr-ff-head);
+        font-size: 72px;
+        font-weight: 700;
+        line-height: 1;
+        background: var(--txr-gd);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        opacity: .14;
+    }
+    &__ico {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: var(--txr-gd);
+        color: #fff;
+        font-size: 22px;
+        box-shadow: var(--txr-shadow-pr);
+    }
+}
+
+// ---------- how it works: one 9s story, each card plays its 3s in turn ----------
+$ax-cycle: 9s;
+.txr-axsteps {
+    &__item {
+        --stage-h: 170px;
+        --d: 0s;
+        padding-top: 14px;
+        animation: txr-axs-card $ax-cycle var(--txr-ease) var(--d) infinite;
+        &:nth-child(2) { --d: 3s; }
+        &:nth-child(3) { --d: 6s; }
+        @media #{$xs} {
+            --stage-h: 150px;
+        }
+    }
+    &__num {
+        font-size: 56px;
+        @media #{$xs} {
+            top: calc(var(--stage-h) + 44px);
+            font-size: 46px;
+        }
+    }
+    // shared animation stage at the top of each card
+    &__stage {
+        position: relative;
+        height: var(--stage-h);
+        margin: 0 -18px 26px;
+        border-radius: 18px;
+        background:
+            radial-gradient(circle at 50% 120%, rgba(240, 0, 255, .14), transparent 60%),
+            var(--txr-soft);
+        overflow: hidden;
+        @media #{$xs} {
+            margin: 0 -10px 22px;
+        }
+    }
+    &__progress {
+        display: block;
+        height: 4px;
+        margin-top: 22px;
+        border-radius: 4px;
+        background: var(--txr-line);
+        overflow: hidden;
+        i {
+            display: block;
+            height: 100%;
+            background: var(--txr-gd);
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: txr-axs-progress $ax-cycle linear var(--d) infinite;
+        }
+    }
+}
+// the active card glows while its step plays
+@keyframes txr-axs-card {
+    0%, 36%, 100% { box-shadow: inset 0 0 0 1px var(--txr-line); }
+    3%, 31% { box-shadow: inset 0 0 0 1.5px rgba(100, 0, 237, .35), 0 30px 60px -30px rgba(100, 0, 237, .45); }
+}
+@keyframes txr-axs-progress {
+    0% { transform: scaleX(0); }
+    32% { transform: scaleX(1); }
+    36%, 100% { transform: scaleX(0); }
+}
+
+// step 1 — choose a plan, click, library unlocks
+.txr-axv-join {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    &__plan {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 8px 20px -14px rgba(40, 20, 90, .4);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--txr-ink);
+        i {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            box-shadow: inset 0 0 0 1.5px #cfcbe0;
+            animation: txr-axj-radio $ax-cycle var(--d) infinite;
+        }
+    }
+    &__btn {
+        padding: 9px 22px;
+        border-radius: 100px;
+        background: var(--txr-ink);
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        animation: txr-axj-btn $ax-cycle var(--d) infinite;
+    }
+    &__cursor {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 2;
+        width: 16px;
+        height: 18px;
+        background: var(--txr-ink);
+        clip-path: polygon(0 0, 100% 62%, 52% 64%, 30% 100%);
+        animation: txr-axj-cursor $ax-cycle var(--txr-ease) var(--d) infinite;
+    }
+    &__lock {
+        position: absolute;
+        right: 16px;
+        top: 16px;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--txr-ink);
+        box-shadow: 0 8px 20px -12px rgba(40, 20, 90, .4);
+        animation: txr-axj-lockbg $ax-cycle var(--d) infinite;
+        .txr-i {
+            grid-area: 1 / 1;
+            font-size: 18px;
+            &:first-child {
+                animation: txr-axj-lock $ax-cycle var(--d) infinite;
+            }
+            &:last-child {
+                opacity: 0;
+                color: #fff;
+                stroke-width: 3;
+                animation: txr-axj-check $ax-cycle var(--d) infinite;
+            }
+        }
+    }
+    &__toast {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        padding: 6px 12px;
+        border-radius: 100px;
+        background: var(--txr-green);
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translate(-50%, 12px);
+        animation: txr-axj-toast $ax-cycle var(--txr-ease) var(--d) infinite;
+    }
+}
+@keyframes txr-axj-radio {
+    0%, 4%, 36%, 100% { box-shadow: inset 0 0 0 1.5px #cfcbe0; }
+    6%, 33% { box-shadow: inset 0 0 0 5px var(--txr-pr); }
+}
+@keyframes txr-axj-cursor {
+    0% { transform: translate(70px, 60px); opacity: 0; }
+    3% { opacity: 1; }
+    10% { transform: translate(18px, 22px); }
+    12% { transform: translate(18px, 22px) scale(.85); }
+    14%, 30% { transform: translate(18px, 22px) scale(1); opacity: 1; }
+    34%, 100% { transform: translate(18px, 22px); opacity: 0; }
+}
+@keyframes txr-axj-btn {
+    0%, 11%, 36%, 100% { transform: scale(1); background: var(--txr-ink); }
+    12% { transform: scale(.94); }
+    14%, 33% { transform: scale(1); background: var(--txr-pr); }
+}
+@keyframes txr-axj-lockbg {
+    0%, 15%, 36%, 100% { background: #fff; transform: scale(1); }
+    17% { transform: scale(1.18); }
+    19%, 33% { background: var(--txr-green); transform: scale(1); }
+}
+@keyframes txr-axj-lock {
+    0%, 15%, 36%, 100% { opacity: 1; transform: scale(1); }
+    17%, 33% { opacity: 0; transform: scale(.4); }
+}
+@keyframes txr-axj-check {
+    0%, 15%, 36%, 100% { opacity: 0; transform: scale(.4); }
+    18%, 33% { opacity: 1; transform: scale(1); }
+}
+@keyframes txr-axj-toast {
+    0%, 17%, 36%, 100% { opacity: 0; transform: translate(-50%, 12px); }
+    21%, 32% { opacity: 1; transform: translate(-50%, 0); }
+}
+
+// step 2 — three themes download one after another
+.txr-axv-dl {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 20px;
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 7px 10px 7px 7px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 8px 20px -16px rgba(40, 20, 90, .45);
+    }
+    &__thumb {
+        flex-shrink: 0;
+        width: 48px;
+        height: 28px;
+        border-radius: 6px;
+    }
+    &__bar {
+        flex: 1;
+        height: 6px;
+        border-radius: 6px;
+        background: var(--txr-tint);
+        overflow: hidden;
+        i {
+            display: block;
+            height: 100%;
+            background: var(--txr-gd);
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+    }
+    &__ok {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--txr-line);
+        color: #fff;
+        font-size: 12px;
+        .txr-i {
+            stroke-width: 3.5;
+            transform: scale(0);
+        }
+    }
+    @for $i from 1 through 3 {
+        &__row--#{$i} &__bar i {
+            animation: txr-axd-bar-#{$i} $ax-cycle var(--d) infinite;
+        }
+        &__row--#{$i} &__ok {
+            animation: txr-axd-okbg-#{$i} $ax-cycle var(--d) infinite;
+            .txr-i {
+                animation: txr-axd-ok-#{$i} $ax-cycle var(--txr-ease) var(--d) infinite;
+            }
+        }
+    }
+}
+@for $i from 1 through 3 {
+    $s: 2% + ($i - 1) * 9%;
+    $e: $s + 8%;
+    @keyframes txr-axd-bar-#{$i} {
+        0%, #{$s} { transform: scaleX(0); }
+        #{$e}, 33% { transform: scaleX(1); }
+        36%, 100% { transform: scaleX(0); }
+    }
+    @keyframes txr-axd-okbg-#{$i} {
+        0%, #{$e}, 36%, 100% { background: var(--txr-line); }
+        #{$e + 1%}, 33% { background: var(--txr-green); }
+    }
+    @keyframes txr-axd-ok-#{$i} {
+        0%, #{$e}, 36%, 100% { transform: scale(0); }
+        #{$e + 2%}, 33% { transform: scale(1); }
+    }
+}
+
+// step 3 — address typed, page builds, site goes live
+.txr-axv-go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    &__win {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 74%;
+        padding: 10px 12px 14px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 18px 40px -18px rgba(40, 20, 90, .4);
+    }
+    &__bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 4px;
+        i {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ff5f57;
+            &:nth-child(2) { background: #febc2e; }
+            &:nth-child(3) { background: #28c840; }
+        }
+        b {
+            width: 0;
+            margin-left: 8px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--txr-soft);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--txr-ink);
+            white-space: nowrap;
+            overflow: hidden;
+            // typed in, one character at a time
+            animation: txr-axg-type $ax-cycle steps(13) var(--d) infinite;
+        }
+    }
+    &__line {
+        height: 8px;
+        border-radius: 8px;
+        background: var(--txr-tint);
+        transform: scaleX(0);
+        transform-origin: left;
+        animation: txr-axg-line $ax-cycle var(--txr-ease) var(--d) infinite;
+        &--s {
+            width: 60%;
+            animation-name: txr-axg-line-2;
+        }
+        &--m {
+            width: 80%;
+            animation-name: txr-axg-line-3;
+        }
+    }
+    &__live {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px 6px 7px;
+        border-radius: 100px;
+        background: var(--txr-ink);
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+        opacity: 0;
+        transform: translateY(10px) scale(.85);
+        animation: txr-axg-live $ax-cycle var(--txr-ease) var(--d) infinite;
+        .txr-i {
+            width: 18px;
+            height: 18px;
+            padding: 3px;
+            border-radius: 50%;
+            background: var(--txr-green);
+            stroke-width: 3;
+        }
+    }
+    &__rocket {
+        position: absolute;
+        left: 16px;
+        bottom: 12px;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: var(--txr-ink);
+        color: #fff;
+        font-size: 17px;
+        animation: txr-axg-rocket $ax-cycle var(--txr-ease) var(--d) infinite;
+    }
+}
+@keyframes txr-axg-type {
+    0%, 2% { width: 0; }
+    11%, 33% { width: 98px; }
+    36%, 100% { width: 0; }
+}
+@keyframes txr-axg-line {
+    0%, 11%, 36%, 100% { transform: scaleX(0); }
+    15%, 33% { transform: scaleX(1); }
+}
+@keyframes txr-axg-line-2 {
+    0%, 13%, 36%, 100% { transform: scaleX(0); }
+    17%, 33% { transform: scaleX(1); }
+}
+@keyframes txr-axg-line-3 {
+    0%, 15%, 36%, 100% { transform: scaleX(0); }
+    19%, 33% { transform: scaleX(1); }
+}
+@keyframes txr-axg-live {
+    0%, 21%, 36%, 100% { opacity: 0; transform: translateY(10px) scale(.85); }
+    24%, 33% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes txr-axg-rocket {
+    0%, 20%, 100% { opacity: 1; transform: translate(0, 0) rotate(0); }
+    23% { transform: translate(0, 4px) rotate(-4deg); }
+    30% { opacity: 0; transform: translate(70px, -120px) rotate(10deg); }
+    31%, 36% { opacity: 0; transform: translate(0, 30px); }
+    40% { opacity: 1; transform: translate(0, 0); }
+}
+
+// reduced motion: each step shows its finished state, nothing loops
+@media (prefers-reduced-motion: reduce) {
+    .txr-axsteps__item,
+    .txr-axsteps__item * {
+        animation: none !important;
+    }
+    .txr-axsteps__progress i { transform: scaleX(1); }
+    .txr-axv-join__lock { background: var(--txr-green); }
+    .txr-axv-join__lock .txr-i:first-child { opacity: 0; }
+    .txr-axv-join__lock .txr-i:last-child { opacity: 1; }
+    .txr-axv-join__toast { opacity: 1; transform: translate(-50%, 0); }
+    .txr-axv-join__cursor { display: none; }
+    .txr-axv-dl__bar i { transform: scaleX(1); }
+    .txr-axv-dl__ok { background: var(--txr-green); }
+    .txr-axv-dl__ok .txr-i { transform: scale(1); }
+    .txr-axv-go__bar b { width: auto; }
+    .txr-axv-go__line { transform: scaleX(1); }
+    .txr-axv-go__live { opacity: 1; transform: none; }
+}
